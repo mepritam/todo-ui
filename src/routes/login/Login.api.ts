@@ -1,4 +1,4 @@
-import userApiClient from "../../services/apiServices";
+import { userApiClient } from "../../services/apiServices";
 
 // validate user for login
 const validateUser = async (email: string) => {

@@ -1,8 +1,10 @@
-import { useState, useEffect } from "react";
-import { Card, Col, Row, Typography, Tag, Space, Layout, Pagination, Spin, Button } from "antd";
-import { ClockCircleOutlined, CalendarOutlined, PlusOutlined } from "@ant-design/icons";
+import { useState, useEffect, useRef } from "react";
+import { Card, Col, Row, Typography, Tag, Space, Layout, Pagination, Spin, Button, Select } from "antd";
+import { ClockCircleOutlined, CalendarOutlined, PlusOutlined, LogoutOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
+import moment from 'moment';
 import TaskModal from "./TaskModal";
+import { fetchTask } from './ViewList.api';
 
 const { Title, Text } = Typography;
 const { Content } = Layout;
@@ -18,65 +20,54 @@ export interface Task {
   userId?: string;
 }
 
-// Mock Data
-const initialTasks: Task[] = [
-  {
-    id: "1",
-    taskName: "Design Database Schema",
-    description: "Create ER diagram and define MongoDB schemas for User and Task collections.",
-    taskStartDate: new Date("2023-10-25"),
-    taskEndDate: new Date("2023-10-27"),
-    taskStatus: "Completed",
-    totalEffortHours: 5,
-  },
-  {
-    id: "2",
-    taskName: "Implement Authentication",
-    description: "Setup JWT based auth using Passport.js or custom middleware.",
-    taskStartDate: new Date("2023-10-28"),
-    taskEndDate: new Date("2023-10-30"),
-    taskStatus: "In-Progress",
-    totalEffortHours: 12,
-  },
-  {
-    id: "3",
-    taskName: "Frontend Task List",
-    description: "Create a beautiful responsive task list using React and Ant Design.",
-    taskStartDate: new Date("2023-11-01"),
-    taskEndDate: new Date("2023-11-05"),
-    taskStatus: "Pending",
-    totalEffortHours: 8,
-  },
-  {
-    id: "4",
-    taskName: "Unit Testing",
-    description: "Write unit tests for the service layer using Jest.",
-    taskStartDate: new Date("2023-11-06"),
-    taskEndDate: new Date("2023-11-08"),
-    taskStatus: "Pending",
-    totalEffortHours: 6,
-  },
-];
-
 const ViewList = () => {
-  const [tasks, setTasks] = useState<Task[]>(initialTasks);
+  const [tasks, setTasks] = useState<Task[]>([]);
+  // filter related states
+  const [totalTask, setTotalTask] = useState<Number>(0);
+  const [currentPage, setCurrentPage] = useState<Number>(1);
+  const [pageSize, setPageSize] = useState<Number>(10);
+  const [currentFilter, setFilter] = useState<String>('');
+  // functional states
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const hasRunRef = useRef(false);
 
+  // fetch task api handler
+  const fetchTasks = (page: Number, pageSize: Number, currentFilter: String = '') => {
+    if (hasRunRef.current) return;
+    hasRunRef.current = true;
+
+    setLoading(true);
+    fetchTask(page, pageSize, currentFilter)
+      .then((data) => {
+        setTasks(data?.tasks);
+        setTotalTask(data?.totalTasks);
+        setCurrentPage(data?.currentPage);
+        setPageSize(data?.pageSize);
+      })
+      .catch((err) => {
+        console.error(err);
+      })
+      .finally(() => {
+        setLoading(false);
+        hasRunRef.current = false;
+      });
+  }
+
+  // useEffect to handle initial API calls
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 3000);
-    return () => clearTimeout(timer);
-  }, []);
+    fetchTasks(currentPage, pageSize, currentFilter);
+  }, [currentFilter, currentPage, pageSize]);
 
+  // handle the card click
   const handleCardClick = (task: Task) => {
     setSelectedTask(task);
     setIsModalOpen(true);
   };
 
+  // handle the modal close
   const handleCloseModal = () => {
     setIsModalOpen(false);
     setSelectedTask(null);
@@ -99,8 +90,19 @@ const ViewList = () => {
   }
 
   const handlePageChange = (page: number, pageSize: number) => {
-    console.log("Page changed to:", page, "Page size:", pageSize);
-    // Logic to fetch next set of tasks would go here
+    setCurrentPage(page);
+    setPageSize(pageSize);
+    //fetchTasks(page, pageSize);
+  };
+
+  const onStatusFilterChange = (value: string) => {
+    // Blank implementation as requested
+    setFilter(value);
+    setCurrentPage(1);
+  };
+
+  const handleLogout = () => {
+    // Blank implementation as requested
   };
 
   if (loading) {
@@ -115,19 +117,42 @@ const ViewList = () => {
     <Layout style={{ minHeight: "100vh", background: "var(--primary-gradient)" }}>
       <Content style={{ padding: '50px' }}>
         <div style={{ maxWidth: '1200px', margin: '0 auto', position: 'relative' }}>
-          <Button
-            type="primary"
-            shape="circle"
-            icon={<PlusOutlined />}
-            size="large"
-            onClick={() => navigate('/addTask')}
-            style={{
-              position: 'absolute',
-              top: 0,
-              right: 0,
-              zIndex: 10
-            }}
-          />
+          <div style={{
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            zIndex: 10,
+            display: 'flex',
+            gap: '10px'
+          }}>
+            <Select
+              placeholder="Filter by Status"
+              style={{ width: 150 }}
+              onChange={onStatusFilterChange}
+              allowClear
+              options={[
+                { value: '', label: 'All' },
+                { value: 'Pending', label: 'Pending' },
+                { value: 'Completed', label: 'Completed' },
+              ]}
+              value={currentFilter}
+            />
+            <Button
+              type="primary"
+              shape="circle"
+              icon={<PlusOutlined />}
+              size="large"
+              onClick={() => navigate('/addTask')}
+            />
+            <Button
+              type="primary"
+              shape="circle"
+              danger
+              icon={<LogoutOutlined />}
+              size="large"
+              onClick={handleLogout}
+            />
+          </div>
           <Title level={2} style={{ color: '#fff', textAlign: 'center', marginBottom: '40px', textShadow: '0 2px 4px rgba(0,0,0,0.2)' }}>
             My Tasks
           </Title>
@@ -167,7 +192,7 @@ const ViewList = () => {
                       <Space>
                         <CalendarOutlined style={{ color: '#52c41a' }} />
                         <Text type="secondary" style={{ fontSize: '0.85rem' }}>
-                          {task.taskStartDate.toLocaleDateString()} - {task.taskEndDate.toLocaleDateString()}
+                          {moment(task?.taskStartDate).format('YYYY-MM-DD')} - {moment(task?.taskEndDate).format('YYYY-MM-DD')}
                         </Text>
                       </Space>
                     </Space>
@@ -179,10 +204,12 @@ const ViewList = () => {
 
           <div style={{ marginTop: '40px', display: 'flex', justifyContent: 'center' }}>
             <Pagination
-              defaultCurrent={1}
-              total={50} // Dummy total count
+              total={totalTask}
+              pageSize={pageSize}
               onChange={handlePageChange}
-              // showSizeChanger
+              hideOnSinglePage
+              showSizeChanger
+              current={currentPage}
               style={{
                 background: 'var(--card-bg)',
                 padding: '10px 20px',

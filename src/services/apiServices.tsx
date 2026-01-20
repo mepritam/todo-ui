@@ -1,12 +1,20 @@
 import axios from 'axios';
 
-const API_BASE_URL = 'http://localhost:3001/';
+const API_BASE_URL_USER = 'http://localhost:3001/';
+const API_BASE_URL_LIST = 'http://localhost:3002/';
 
 
 const userApiClient = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: API_BASE_URL_USER,
   headers: {
     'Content-Type': 'application/json',
+  }
+});
+
+const listApiClient = axios.create({
+  baseURL: API_BASE_URL_LIST,
+  headers: {
+    'Content-Type': 'application/json'
   }
 });
 
@@ -18,4 +26,7 @@ userApiClient.interceptors.response.use(
   }
 );
 
-export default userApiClient;
+export {
+  userApiClient,
+  listApiClient,
+};

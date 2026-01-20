@@ -13,7 +13,7 @@ const { Title, Text } = Typography;
 
 // Define Zod Schema
 const loginSchema = z.object({
-  username: z
+  email: z
     .string()
     .min(3, { message: "Username must be at least 3 characters" })
     .max(20, { message: "Username must be at most 20 characters" }),
@@ -33,14 +33,14 @@ const Login = () => {
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      username: "",
+      email: "",
     },
   });
 
   // Empty handler function
   const handleLogin = async (data: LoginFormData) => {
     // validate the user with local /user API
-    validateUser(data.username).then((res) => {
+    validateUser(data.email).then((res) => {
       // set the context api
       setUser({ ...res });
       // navigate to the task view page
@@ -59,11 +59,11 @@ const Login = () => {
         </Title>
         <Form onFinish={handleSubmit(handleLogin)} layout="vertical">
           <Form.Item
-            validateStatus={errors.username ? "error" : ""}
-            help={errors.username?.message}
+            validateStatus={errors.email ? "error" : ""}
+            help={errors.email?.message}
           >
             <Controller
-              name="username"
+              name="email"
               control={control}
               render={({ field: { onChange, ...field } }) => (
                 <Input
@@ -81,7 +81,7 @@ const Login = () => {
                   size="large"
                   placeholder="Enter your username"
                   prefix={<UserOutlined style={{ color: "rgba(0,0,0,.25)" }} />}
-                  status={errors.username ? "error" : ""}
+                  status={errors.email ? "error" : ""}
                 />
               )}
             />
