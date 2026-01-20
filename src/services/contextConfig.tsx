@@ -2,7 +2,10 @@ import { createContext, useState, type ReactNode, useContext } from "react";
 
 // Define the shape of the user object (can be expanded later)
 export interface User {
-  username?: string;
+  _id?: string;
+  name: string;
+  email: string;
+  userId: string;
 }
 
 // Define the shape of the context

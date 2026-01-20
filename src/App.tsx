@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useAppContext } from "./routes/contextConfig";
+import { useAppContext } from "./services/contextConfig";
 import { useNavigate } from "react-router-dom";
 
 function App() {
@@ -10,7 +10,7 @@ function App() {
     // check if user is available or not
     // if not then redirect to login page
     console.log('User', user)
-    if (!user?.username) {
+    if (!user?._id) {
       navigate("/login");
     }
     else {
