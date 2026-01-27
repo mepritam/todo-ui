@@ -25,7 +25,7 @@ const TaskModal = ({ open, task, onClose, onSave }: TaskModalProps) => {
 			.validateFields()
 			.then((values) => {
 				if (task) {
-					onSave(task.id, values.taskStatus);
+					onSave(task?._id, values.taskStatus);
 					onClose();
 				}
 			})
@@ -66,9 +66,6 @@ const TaskModal = ({ open, task, onClose, onSave }: TaskModalProps) => {
 					<Select>
 						<Select.Option value="Pending">
 							<Tag color="orange">Pending</Tag>
-						</Select.Option>
-						<Select.Option value="In-Progress">
-							<Tag color="blue">In-Progress</Tag>
 						</Select.Option>
 						<Select.Option value="Completed">
 							<Tag color="green">Completed</Tag>

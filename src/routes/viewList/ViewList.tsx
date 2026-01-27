@@ -1,16 +1,16 @@
 import { useState, useEffect, useRef } from "react";
-import { Card, Col, Row, Typography, Tag, Space, Layout, Pagination, Spin, Button, Select } from "antd";
+import { Card, Col, Row, Typography, Tag, Space, Layout, Pagination, Spin, Button, Select, notification } from "antd";
 import { ClockCircleOutlined, CalendarOutlined, PlusOutlined, LogoutOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import moment from 'moment';
 import TaskModal from "./TaskModal";
-import { fetchTask } from './ViewList.api';
+import { fetchTask, updateTaskStatus } from './ViewList.api';
 
 const { Title, Text } = Typography;
 const { Content } = Layout;
 
 export interface Task {
-  id: string; // Added ID for simpler handling
+  _id: string; // Added ID for simpler handling
   taskName: string;
   description: string;
   taskStartDate: Date;
@@ -74,11 +74,26 @@ const ViewList = () => {
   };
 
   const handleSaveStatus = (taskId: string, newStatus: string) => {
-    setTasks((prevTasks) =>
-      prevTasks.map((t) =>
-        t.id === taskId ? { ...t, taskStatus: newStatus as any } : t
-      )
-    );
+    console.log(taskId, newStatus);
+    updateTaskStatus(taskId, newStatus)
+      .then((data) => {
+        notification.success({
+          message: 'Task Status Updated',
+          description: 'The task status has been updated successfully',
+        });
+        setTasks((prevTasks) =>
+          prevTasks.map((t) =>
+            t._id === taskId ? { ...t, taskStatus: newStatus as any } : t
+          )
+        );
+      })
+      .catch((err) => {
+        console.error(err);
+        notification.error({
+          message: 'Task Status Update Failed',
+          description: 'Failed to update task status',
+        });
+      });
   };
 
   const getStatusColor = (status: string) => {
@@ -204,12 +219,11 @@ const ViewList = () => {
 
           <div style={{ marginTop: '40px', display: 'flex', justifyContent: 'center' }}>
             <Pagination
-              total={totalTask}
-              pageSize={pageSize}
+              total={totalTask as number}
+              pageSize={pageSize as number}
               onChange={handlePageChange}
-              hideOnSinglePage
               showSizeChanger
-              current={currentPage}
+              current={currentPage as number}
               style={{
                 background: 'var(--card-bg)',
                 padding: '10px 20px',

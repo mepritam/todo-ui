@@ -5,4 +5,8 @@ const fetchTask = async (page: Number, pageSize: Number, taskStatus: String = ''
 	return tasks?.data || {};
 }
 
-export { fetchTask }
+const updateTaskStatus = async (taskId: String, taskStatus: String) => {
+	const updatedTask = await listApiClient.patch(`api/v1/user/list/${taskId}/status`, { taskStatus });
+	return updatedTask?.data || {};
+}
+export { fetchTask, updateTaskStatus };
