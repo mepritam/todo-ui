@@ -92,8 +92,8 @@ const ViewList = () => {
       .catch((err) => {
         console.error(err);
         notification.error({
-          message: 'Task Status Update Failed',
-          description: 'Failed to update task status',
+          message: err?.response?.data?.message,
+          description: err?.response?.data?.error,
         });
       });
   };

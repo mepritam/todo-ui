@@ -1,7 +1,7 @@
 import axios from 'axios';
 
-const API_BASE_URL_USER = 'http://localhost:3001/';
-const API_BASE_URL_LIST = 'http://localhost:3002/';
+const API_BASE_URL_USER = 'http://localhost:4000/';
+// const API_BASE_URL_LIST = 'http://localhost:3002/';
 
 
 const userApiClient = axios.create({
@@ -12,7 +12,7 @@ const userApiClient = axios.create({
 });
 
 const listApiClient = axios.create({
-  baseURL: API_BASE_URL_LIST,
+  baseURL: API_BASE_URL_USER,
   headers: {
     'Content-Type': 'application/json'
   }
