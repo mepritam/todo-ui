@@ -3,6 +3,7 @@ import Login from "../routes/login/Login";
 import ViewList from "../routes/viewList/ViewList";
 import AddTask from "../routes/addTask/AddTask";
 import App from "../App";
+import ProtectedRoute from "./protectedRoute";
 
 export const router = createBrowserRouter([
   {
@@ -14,11 +15,16 @@ export const router = createBrowserRouter([
     element: <Login />,
   },
   {
-    path: "/tasks",
-    element: <ViewList />,
-  },
-  {
-    path: "/addTask",
-    element: <AddTask />,
-  },
+    element: <ProtectedRoute />,
+    children: [
+      {
+        path: "/tasks",
+        element: <ViewList />,
+      },
+      {
+        path: "/addTask",
+        element: <AddTask />,
+      },
+    ]
+  }
 ]);

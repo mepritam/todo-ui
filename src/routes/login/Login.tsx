@@ -44,7 +44,7 @@ const Login = () => {
       // set the context api
       setUser({ ...res });
       // navigate to the task view page
-      navigate("/");
+      navigate("/tasks");
     }).catch((err) => {
       // display an error on the home page
       setError(err?.response?.data?.message || 'Something went wrong');

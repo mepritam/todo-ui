@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import moment from 'moment';
 import TaskModal from "./TaskModal";
 import { fetchTask, updateTaskStatus } from './ViewList.api';
+import { useAppContext } from '../../services/contextConfig';
 
 const { Title, Text } = Typography;
 const { Content } = Layout;
@@ -33,6 +34,7 @@ const ViewList = () => {
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const hasRunRef = useRef(false);
+  const { setUser } = useAppContext();
 
   // fetch task api handler
   const fetchTasks = (page: Number, pageSize: Number, currentFilter: String = '') => {
@@ -118,6 +120,7 @@ const ViewList = () => {
 
   const handleLogout = () => {
     // Blank implementation as requested
+    setUser(null);
   };
 
   if (loading) {

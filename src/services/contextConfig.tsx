@@ -1,4 +1,4 @@
-import { createContext, useState, type ReactNode, useContext } from "react";
+import { createContext, useState, useEffect, type ReactNode, useContext } from "react";
 
 // Define the shape of the user object (can be expanded later)
 export interface User {
@@ -23,7 +23,25 @@ interface ContextProviderProps {
 }
 
 const ContextProvider = ({ children }: ContextProviderProps) => {
-  const [user, setUser] = useState<User | null>(null);
+  // Initialize user from localStorage if available
+  const [user, setUser] = useState<User | null>(() => {
+    try {
+      const storedUser = localStorage.getItem("user");
+      return storedUser ? JSON.parse(storedUser) : null;
+    } catch (error) {
+      console.error("Failed to parse user from local storage", error);
+      return null;
+    }
+  });
+
+  // Sync user changes to localStorage
+  useEffect(() => {
+    if (user) {
+      localStorage.setItem("user", JSON.stringify(user));
+    } else {
+      localStorage.removeItem("user");
+    }
+  }, [user]);
 
   return (
     <AppContext.Provider value={{ user, setUser }}>
